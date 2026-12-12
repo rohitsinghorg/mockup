@@ -10,6 +10,7 @@ import "src/provider/building_provider.dart";
 import "src/provider/date_provider.dart";
 import "src/provider/emoji_provider.dart";
 import "src/provider/flower_provider.dart";
+import "src/provider/image_url_provider.dart";
 import "src/provider/internet_provider.dart";
 import "src/provider/number_provider.dart";
 import "src/provider/quote_provider.dart";
@@ -25,6 +26,8 @@ export "src/model/mock_page.dart";
 export "src/model/mockup_exception.dart";
 export "src/model/quote_model.dart";
 export "src/model/user_model.dart";
+export "src/widget/mock_avatar.dart" show MockAvatar;
+export "src/widget/mock_image.dart" show MockImage;
 
 /// The entry point to all mock data.
 ///
@@ -42,6 +45,10 @@ export "src/model/user_model.dart";
 /// | [number]              | Numbers, prices, colors, phone numbers, IPs   |
 /// | [date]                | Dates in a range, past/future, birthdays      |
 /// | [internet]            | UUIDs, usernames, emails, URLs                |
+/// | [image]               | Links to placeholder photos and avatars       |
+///
+/// For pictures that work offline, use the [MockImage] and [MockAvatar]
+/// widgets.
 ///
 /// The record categories are [JsonDataProvider]s and share one API:
 /// synchronous access (`getAll`, `getItems`, `getRandomItem`, ...),
@@ -108,6 +115,11 @@ class Mockup {
   /// Use this provider to retrieve flower information for botanical applications
   /// or decorative UI elements.
   static final flower = FlowerProvider.instance;
+
+  /// Makes links to placeholder photos (from picsum.photos) and profile
+  /// photos (from randomuser.me). Showing them needs the internet; for
+  /// offline pictures, use [MockImage] and [MockAvatar].
+  static final image = ImageUrlProvider.instance;
 
   /// Generates internet-related values: UUIDs, usernames, emails and URLs.
   static final internet = InternetProvider.instance;

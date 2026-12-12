@@ -1,69 +1,62 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class AutomobileScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class AutomobileScreen extends StatelessWidget {
   const AutomobileScreen({super.key});
 
   @override
-  State<AutomobileScreen> createState() => _AutomobileScreenState();
-}
-
-class _AutomobileScreenState extends State<AutomobileScreen> {
-  // list of automobiles
-  List<AutomobileModel> automobileList = Mockup.automobile.getAll();
-  List<AutomobileModel> automobileListWithFixedLength = Mockup.automobile
-      .getItems(30);
-  List<AutomobileModel> refreshAutomobileList = Mockup.automobile
-      .getShuffledList();
-  AutomobileModel automobileItem = Mockup.automobile.getItemAt(5);
-  AutomobileModel refreshAutomobileItem = Mockup.automobile.getRandomItem();
-  var json = Mockup.automobile.rawJson;
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              "Automobile List",
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              scrollDirection: Axis.vertical,
-              physics: BouncingScrollPhysics(),
-              itemCount: automobileList.length,
-              itemBuilder: (BuildContext context, int index) {
-                return Card(
-                  margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: ListTile(
-                    title: Row(
+    final cars = Mockup.automobile.getAll();
+    final text = Theme.of(context).textTheme;
+    return RecordScreen(
+      title: 'Cars',
+      code: 'Mockup.automobile.getAll()',
+      note:
+          '20 cars with make, model, year, fuel, power and rating. '
+          'The pictures are MockImage placeholders.',
+      itemCount: cars.length,
+      itemBuilder: (context, i) {
+        final car = cars[i];
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MockImage(height: 110, seed: car.id, text: car.make),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${car.make} ${car.model}', style: text.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(car.shortDescription ?? '', style: text.bodyMedium),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
-                        Text(
-                          automobileList[index].make ?? "",
-                          style: Theme.of(context).textTheme.titleSmall,
+                        InfoChip('${car.year}', icon: Icons.event),
+                        InfoChip(
+                          car.fuelType ?? '',
+                          icon: car.fuelType == 'Electric'
+                              ? Icons.bolt
+                              : Icons.local_gas_station,
                         ),
-                        Text(
-                          " (${automobileList[index].year ?? ""})",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
+                        InfoChip('${car.horsepower} hp', icon: Icons.speed),
+                        InfoChip('${car.rating}', icon: Icons.star),
                       ],
                     ),
-                    subtitle: Text(
-                      automobileList[index].shortDescription ?? "",
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    isThreeLine: true,
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

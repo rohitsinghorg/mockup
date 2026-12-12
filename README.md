@@ -7,80 +7,96 @@
 
 # 📦 Mockup
 
-**Realistic, typed mock data for Flutter, plus a fake backend to go with it.**
+**Fake data for your Flutter app. It looks real, so you can build screens today.**
 
-Build and test screens before your API exists. Mockup gives you ready-made
-records (users, quotes, cars, buildings, flowers, emoji), value generators
-(text, numbers, dates, emails, UUIDs…) and a simulated API with latency,
-pagination and errors. It all works offline, and every value is reproducible
-in tests.
+When you build an app, your screens need data: names, photos, prices, posts.
+But often the server (the API) is not ready yet. Mockup fixes this. It gives
+you fake data that looks real, so you can build and test your screens right now.
+
+With Mockup you get:
+
+- **Ready-made lists**: users, quotes, cars, buildings, flowers and emoji.
+- **Small random values**: words, numbers, dates, emails, IDs and more.
+- **Pictures**: photo links, and placeholder pictures that work offline.
+- **A pretend server**: it is slow sometimes, sends data in pages, and can
+  even fail on purpose, just like a real one.
+
+It works without the internet. And in tests, it can give you the same
+"random" data every time.
 
 ```dart
-final users = Mockup.user.getItems(20);                         // List<UserModel>
-final page  = await Mockup.quote.fetchPage(1, pageSize: 10);    // simulated API call
+final users = Mockup.user.getItems(20);                         // 20 fake users
+final page  = await Mockup.quote.fetchPage(1, pageSize: 10);    // pretend server call
 final title = Mockup.text.title();                              // "Sapien Libero Quis"
 ```
 
 <p>
   <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/main.webp" width="180" alt="Example app home screen" />
-  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/automobile.webp" width="180" alt="Automobile data" />
-  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/flower.webp" width="180" alt="Flower data" />
-  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/text.webp" width="180" alt="Generated text" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/user.webp" width="180" alt="Users with photos" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/automobile.webp" width="180" alt="Car cards" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/image.webp" width="180" alt="Pictures: MockImage, MockAvatar and photos" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/api.webp" width="180" alt="Pretend server with pages" />
 </p>
 
 ## Contents
 
-- [Why Mockup?](#why-mockup)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Data categories](#data-categories)
-- [Simulating an API](#simulating-an-api)
-- [Testing with seeds](#testing-with-seeds)
+- [Why use Mockup?](#why-use-mockup)
+- [Install](#install)
+- [Your first screen](#your-first-screen)
+- [Kinds of data](#kinds-of-data)
+- [Pretend server](#pretend-server)
+- [Same data in every test](#same-data-in-every-test)
 - [Working with models](#working-with-models)
-- [Value generators](#value-generators)
+- [Small random values](#small-random-values)
+- [Pictures](#pictures)
 - [Recipes](#recipes)
-- [FAQ](#faq)
-- [Migrating from 1.x](#migrating-from-1x)
+- [Questions and answers](#questions-and-answers)
+- [Moving from 1.x](#moving-from-1x)
 
 ---
 
-## Why Mockup?
+## Why use Mockup?
 
-Value generators such as [`faker`](https://pub.dev/packages/faker) produce
-individual fake values: a name, a sentence, an address. Mockup works one level
-up, at the screen level:
+Some packages, like [`faker`](https://pub.dev/packages/faker), give you one
+fake value at a time: one name, one sentence. Mockup gives you more. It gives
+you everything a whole screen needs.
 
 | You need… | Mockup gives you |
 | --- | --- |
-| A list screen full of believable content | Typed, internally consistent records: `Mockup.user.getItems(20)` |
-| Loading spinners, pagination and error states | `fetchPage`, `fetchItems`… with latency and random failures |
-| JSON to stub an HTTP client or API mock | `rawJson` on every category |
-| Stable golden and widget tests | `Mockup.seed(42)` makes every value reproducible |
-| One-off values for forms and fields | Text, number, date and internet generators |
+| A list screen full of real-looking data | Full records that make sense together: `Mockup.user.getItems(20)` |
+| To show loading, pages and errors | `fetchPage`, `fetchItems`… that wait a little and can fail |
+| JSON for a fake server in tests | `rawJson` in every kind of data |
+| Tests that give the same result every time | `Mockup.seed(42)` |
+| One value for a form or a text box | Text, number, date and internet makers |
+| Pictures before you have real ones | `Mockup.image.url()`, `MockImage` and `MockAvatar` |
 
-Use whichever fits; they also work well together.
+You can use one part or all of them together.
 
 ---
 
-## Installation
+## Install
+
+Run this in your project folder:
 
 ```bash
 flutter pub add mockup
 ```
 
-or add it to `pubspec.yaml` yourself:
+Or add it to `pubspec.yaml` by hand:
 
 ```yaml
 dependencies:
-  mockup: ^2.0.0
+  mockup: ^2.1.0
 ```
 
-Many projects only use mock data in tests. In that case, add it under
-`dev_dependencies` instead (`flutter pub add dev:mockup`).
+Only need fake data in your tests? Then add it as a dev dependency:
+`flutter pub add dev:mockup`.
 
 ---
 
-## Quick start
+## Your first screen
+
+This screen shows a list of 30 fake users:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -105,9 +121,9 @@ class UserList extends StatelessWidget {
 
 ---
 
-## Data categories
+## Kinds of data
 
-| Category | Model | Records | Example |
+| Name | Model | How many | Example |
 | --- | --- | ---: | --- |
 | `Mockup.user` | `UserModel` (+ `Address`) | 15 | Ava Thompson, Data Analyst, Chicago |
 | `Mockup.quote` | `QuoteModel` | 43 | "Life is like riding a bicycle…" (Albert Einstein) |
@@ -116,18 +132,18 @@ class UserList extends StatelessWidget {
 | `Mockup.flower` | `FlowerModel` | 15 | Rose (*Rosa*), Perennial |
 | `Mockup.emoji` | `EmojiModel` | 4,032 | 😂 face with tears of joy, `:joy:` |
 
-Every category shares the same API:
+Every kind of data has the same methods. Learn them once, use them everywhere:
 
-| Method | Returns |
+| Method | What it gives you |
 | --- | --- |
-| `getAll()` | Every item (read-only list) |
-| `getItems(count)` | Exactly `count` items, cycling when `count` exceeds the data |
-| `getItemAt(index)` | The item at `index` (wraps around) |
-| `getRandomItem()` | A random item |
-| `getShuffledList()` | All items in random order (modifiable copy) |
-| `getPage(page, pageSize:, totalItems:)` | One [`MockPage`](#simulating-an-api) of results |
-| `fetchAll()`, `fetchItems()`, `fetchRandomItem()`, `fetchPage()` | Async versions with simulated latency and failures |
-| `rawJson` | The raw JSON maps, for mocking API responses |
+| `getAll()` | Every item. You can read this list, but not change it. |
+| `getItems(count)` | Exactly `count` items. If you ask for more than there are, it starts again from the first one. |
+| `getItemAt(index)` | The item at that place. If the number is too big, it goes round to the start. |
+| `getRandomItem()` | One random item |
+| `getShuffledList()` | All items, mixed up. You can change this list. |
+| `getPage(page, pageSize:, totalItems:)` | One page of items, as a [`MockPage`](#pretend-server) |
+| `fetchAll()`, `fetchItems()`, `fetchRandomItem()`, `fetchPage()` | The same as above, but they wait a little and can fail, like a real server |
+| `rawJson` | The data as plain JSON maps |
 
 ```dart
 final cars = Mockup.automobile.getAll();
@@ -137,148 +153,150 @@ final emojis = Mockup.emoji.getShuffledList();
 final quoteOfTheDay = Mockup.quote.getRandomItem();
 ```
 
-### Field reference
+### What is inside each model
 
-All fields are nullable and `final`. Every field is filled in the bundled
-data except `EmojiModel.order`, which is only present for about 30% of emoji.
+Every field can be `null` and cannot be changed (it is `final`). In the data
+that comes with Mockup, every field has a value. There is one exception:
+`EmojiModel.order` is only there for about 3 in 10 emoji.
 
 <details>
 <summary><b>UserModel</b> and <b>Address</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `prefix` | `String` | `prefix` | Title or prefix for the user's name: "Mr.", "Ms.", "Mrs." or "Dr." |
-| `firstName` | `String` | `first_name` | User's first name |
-| `lastName` | `String` | `last_name` | User's last name |
-| `nickName` | `String` | `nick_name` | User's nickname or preferred name |
-| `gender` | `String` | `gender` | Gender of the user ("Male" or "Female") |
-| `image` | `String` | `image` | URL of the user's profile photo |
-| `email` | `String` | `email` | Email address of the user |
-| `age` | `int` | `age` | Age of the user |
-| `mobile` | `String` | `mobile` | Mobile phone number of the user |
-| `address` | `Address` | `address` | Address details of the user |
-| `occupation` | `String` | `occupation` | Occupation or job title of the user |
-| `maritalStatus` | `String` | `marital_status` | Marital status of the user: "Single", "Married", "Divorced" or "Widowed" |
-| `education` | `String` | `education` | Education level or degree of the user |
+| `prefix` | `String` | `prefix` | Title before the name: "Mr.", "Ms.", "Mrs." or "Dr." |
+| `firstName` | `String` | `first_name` | First name |
+| `lastName` | `String` | `last_name` | Last name |
+| `nickName` | `String` | `nick_name` | Nickname |
+| `gender` | `String` | `gender` | "Male" or "Female" |
+| `image` | `String` | `image` | Web link to a profile photo |
+| `email` | `String` | `email` | Email address |
+| `age` | `int` | `age` | Age in years |
+| `mobile` | `String` | `mobile` | Mobile phone number |
+| `address` | `Address` | `address` | Where the user lives (see below) |
+| `occupation` | `String` | `occupation` | Job |
+| `maritalStatus` | `String` | `marital_status` | "Single", "Married", "Divorced" or "Widowed" |
+| `education` | `String` | `education` | Highest degree or school level |
 
 **Address**
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `addressLine1` | `String` | `address_line1` | First line of the street address |
-| `addressLine2` | `String` | `address_line2` | Second line of the street address (e.g., apartment or suite number) |
-| `city` | `String` | `city` | City of residence |
-| `locality` | `String` | `locality` | Locality or neighborhood name |
-| `state` | `String` | `state` | State or province |
-| `country` | `String` | `country` | Country name |
-| `zipCode` | `String` | `zip_code` | ZIP or postal code |
-| `latitude` | `double` | `latitude` | Latitude coordinate of the location |
-| `longitude` | `double` | `longitude` | Longitude coordinate of the location |
+| `addressLine1` | `String` | `address_line1` | House number and street |
+| `addressLine2` | `String` | `address_line2` | Flat or unit number |
+| `city` | `String` | `city` | City |
+| `locality` | `String` | `locality` | Area of the city |
+| `state` | `String` | `state` | State |
+| `country` | `String` | `country` | Country |
+| `zipCode` | `String` | `zip_code` | ZIP or PIN code |
+| `latitude` | `double` | `latitude` | Map position (north–south) |
+| `longitude` | `double` | `longitude` | Map position (east–west) |
 
 </details>
 
 <details>
 <summary><b>QuoteModel</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `id` | `String` | `id` | Unique identifier for the quote |
-| `author` | `String` | `author` | Name of the person who said or wrote the quote |
-| `quote` | `String` | `quote` | The text of the quote itself |
-| `themes` | `List<String>` | `themes` | List of lowercase themes associated with the quote (e.g., "life", "perseverance") |
-| `quoteType` | `String` | `quote_type` | The type of quote: "Motivational", "Inspirational" or "Philosophical" |
+| `id` | `String` | `id` | A unique ID |
+| `author` | `String` | `author` | Who said or wrote it |
+| `quote` | `String` | `quote` | The words of the quote |
+| `themes` | `List<String>` | `themes` | What it is about, in small letters (like "life" or "perseverance") |
+| `quoteType` | `String` | `quote_type` | "Motivational", "Inspirational" or "Philosophical" |
 
 </details>
 
 <details>
 <summary><b>AutomobileModel</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `id` | `String` | `id` | Unique identifier for the automobile |
-| `make` | `String` | `make` | Manufacturer of the automobile |
-| `model` | `String` | `model` | Model name of the automobile |
-| `year` | `int` | `year` | Manufacturing year of the automobile |
-| `fuelType` | `String` | `fuel_type` | Type of fuel used by the automobile: "Electric", "Gasoline", "Diesel" or "Hybrid" |
-| `isEcoFriendly` | `bool` | `is_eco_friendly` | Indicates whether the automobile is environmentally friendly |
-| `horsepower` | `int` | `horsepower` | Engine power measured in horsepower |
-| `mileage` | `double` | `mileage` | Fuel efficiency in miles per gallon (MPG); for electric cars, the range in miles |
-| `rating` | `double` | `rating` | User or expert rating of the automobile on a 0–5 scale |
-| `shortDescription` | `String` | `short_description` | Brief description of the automobile |
-| `description` | `String` | `description` | Detailed description of the automobile |
-| `features` | `List<String>` | `features` | List of notable features and specifications of the automobile |
+| `id` | `String` | `id` | A unique ID |
+| `make` | `String` | `make` | The company that made the car |
+| `model` | `String` | `model` | The car's model name |
+| `year` | `int` | `year` | The year it was made |
+| `fuelType` | `String` | `fuel_type` | "Electric", "Gasoline", "Diesel" or "Hybrid" |
+| `isEcoFriendly` | `bool` | `is_eco_friendly` | `true` if it is good for the environment |
+| `horsepower` | `int` | `horsepower` | How strong the engine is |
+| `mileage` | `double` | `mileage` | Miles per gallon. For electric cars: how many miles on one charge |
+| `rating` | `double` | `rating` | Score from 0 to 5 |
+| `shortDescription` | `String` | `short_description` | A few words about the car |
+| `description` | `String` | `description` | A longer text about the car |
+| `features` | `List<String>` | `features` | Special things the car has |
 
 </details>
 
 <details>
 <summary><b>BuildingModel</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `id` | `String` | `id` | Unique identifier for the building |
+| `id` | `String` | `id` | A unique ID |
 | `name` | `String` | `name` | Name of the building |
-| `location` | `String` | `location` | Geographical location of the building |
-| `yearBuilt` | `int` | `year_built` | Year when the building was constructed |
-| `floors` | `int` | `floors` | Number of floors in the building |
-| `areaSqm` | `double` | `area_sqm` | Total area of the building in square meters |
-| `buildingType` | `String` | `building_type` | Category of the building (e.g., "Commercial", "Museum", "Monument") |
-| `hasParking` | `bool` | `has_parking` | Indicates whether the building has parking facilities |
-| `architect` | `String` | `architect` | Name of the architect or firm that designed the building |
-| `elevation` | `double` | `elevation` | Height of the building in meters |
-| `description` | `String` | `description` | Detailed description of the building |
-| `facilities` | `List<String>` | `facilities` | List of amenities and facilities available in the building |
+| `location` | `String` | `location` | Where it is |
+| `yearBuilt` | `int` | `year_built` | The year it was built |
+| `floors` | `int` | `floors` | How many floors it has |
+| `areaSqm` | `double` | `area_sqm` | How much space it has, in square meters |
+| `buildingType` | `String` | `building_type` | What kind of building (like "Commercial", "Museum" or "Monument") |
+| `hasParking` | `bool` | `has_parking` | `true` if it has parking |
+| `architect` | `String` | `architect` | The person or company that designed it |
+| `elevation` | `double` | `elevation` | How tall it is, in meters |
+| `description` | `String` | `description` | A longer text about the building |
+| `facilities` | `List<String>` | `facilities` | Things you can use inside |
 
 </details>
 
 <details>
 <summary><b>FlowerModel</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `id` | `String` | `id` | Unique identifier for the flower |
-| `commonName` | `String` | `common_name` | Widely recognized name of the flower |
-| `scientificName` | `String` | `scientific_name` | Taxonomic name of the flower |
-| `colors` | `List<String>` | `colors` | Available color variations of the flower |
-| `bloomingSeason` | `String` | `blooming_season` | Period when the flower normally blooms |
-| `symbolism` | `List<String>` | `symbolism` | Cultural meanings associated with the flower |
-| `nativeRegion` | `String` | `native_region` | Geographical areas where the flower naturally occurs |
-| `fragrance` | `bool` | `fragrance` | Whether the flower has a scent |
-| `sunRequirements` | `String` | `sun_requirements` | Amount of sunlight needed for optimal growth |
-| `waterRequirements` | `String` | `water_requirements` | Water needs for proper cultivation |
-| `plantType` | `String` | `plant_type` | Classification of the plant: "Perennial", "Annual" or "Deciduous Shrub" |
-| `price` | `double` | `price` | Approximate cost per plant (no currency is specified) |
-| `shortDescription` | `String` | `short_description` | Brief overview of the flower |
-| `description` | `String` | `description` | Detailed information about the flower |
+| `id` | `String` | `id` | A unique ID |
+| `commonName` | `String` | `common_name` | The name most people use |
+| `scientificName` | `String` | `scientific_name` | The science (Latin) name |
+| `colors` | `List<String>` | `colors` | Colors it comes in |
+| `bloomingSeason` | `String` | `blooming_season` | When it flowers |
+| `symbolism` | `List<String>` | `symbolism` | What the flower means to people |
+| `nativeRegion` | `String` | `native_region` | Where it grows in nature |
+| `fragrance` | `bool` | `fragrance` | `true` if it smells nice |
+| `sunRequirements` | `String` | `sun_requirements` | How much sun it needs |
+| `waterRequirements` | `String` | `water_requirements` | How much water it needs |
+| `plantType` | `String` | `plant_type` | "Perennial", "Annual" or "Deciduous Shrub" |
+| `price` | `double` | `price` | About how much one plant costs (no currency) |
+| `shortDescription` | `String` | `short_description` | A few words about the flower |
+| `description` | `String` | `description` | A longer text about the flower |
 
 </details>
 
 <details>
 <summary><b>EmojiModel</b></summary>
 
-| Field | Type | JSON key | Description |
+| Field | Type | JSON key | What it is |
 | --- | --- | --- | --- |
-| `emoji` | `String` | `emoji` | The emoji character itself |
-| `name` | `String` | `name` | Full descriptive name of the emoji |
-| `shortname` | `String` | `shortname` | Shortcode format used in some applications (e.g., :smile:) |
-| `unicode` | `String` | `unicode` | Space-separated Unicode code points of the emoji (e.g., "1f602") |
-| `html` | `String` | `html` | HTML entity representation of the emoji |
-| `category` | `String` | `category` | The category and subcategory the emoji belongs to (e.g., "Smileys & Emotion (face-smiling)") |
-| `order` | `int` | `order` | Sort order of the emoji within the Unicode emoji list |
+| `emoji` | `String` | `emoji` | The emoji itself |
+| `name` | `String` | `name` | Its full name |
+| `shortname` | `String` | `shortname` | Short code some apps use (like `:smile:`) |
+| `unicode` | `String` | `unicode` | Its Unicode code points, with spaces between (like "1f602") |
+| `html` | `String` | `html` | How to write it in HTML |
+| `category` | `String` | `category` | Its group (like "Smileys & Emotion (face-smiling)") |
+| `order` | `int` | `order` | Its place in the official Unicode emoji list |
 
 </details>
 
 ---
 
-## Simulating an API
+## Pretend server
 
-Every category can behave like a slow, unreliable backend, so you can build
-loading, pagination and error states before the real API exists.
+A real server is slow sometimes. Sometimes it fails. Your app must show a
+loading spinner and an error message. Mockup can act like that server, so
+you can build those screens before the real one exists.
 
 ```dart
-// Completes after Mockup.defaultDelay (500 ms by default)
+// Waits for Mockup.defaultDelay (half a second by default), then returns
 final users = await Mockup.user.fetchItems(20);
 
-// Custom latency, failing 20% of the time with a MockupException
+// Waits 2 seconds, and fails 2 times out of 10 with a MockupException
 try {
   final quotes = await Mockup.quote.fetchAll(
     delay: const Duration(seconds: 2),
@@ -289,10 +307,12 @@ try {
 }
 ```
 
-### Pagination
+### Pages
+
+Big lists come in pages, a few items at a time. Here we get page 1, with 20
+users on each page, from a pretend list of 200 users:
 
 ```dart
-// Pages of 20 out of a simulated collection of 200 users
 final page = await Mockup.user.fetchPage(1, pageSize: 20, totalItems: 200);
 
 page.items;       // List<UserModel>, 20 items
@@ -302,36 +322,38 @@ page.nextPage;    // 2 (null on the last page)
 print(page);      // MockPage(page: 1/10, items: 20, totalItems: 200)
 ```
 
-* Pages are **1-based**; a page past the end is empty.
-* `totalItems` can exceed the bundled data; items cycle just like `getItems`.
-* `getPage` is the synchronous version.
+* The first page is **page 1** (not 0). A page after the last one is empty.
+* `totalItems` can be bigger than the real data. Items then repeat, the same
+  way as `getItems`.
+* `getPage` does the same thing without waiting.
 
-The example app's
+Want to see it all working? The example app's
 [API Simulation screen](https://github.com/rohitsinghorg/mockup/blob/master/example/lib/screen/api_simulation_screen.dart)
-puts this together: infinite scroll, a loading footer, random failures and a
-Retry button.
+has a list that loads more as you scroll, a loading spinner at the bottom,
+random errors and a Retry button.
 
 ---
 
-## Testing with seeds
+## Same data in every test
 
-Seed the generator so "random" data is identical on every run. This keeps
-goldens and assertions stable:
+Random data is a problem in tests: a test should give the same result every
+time. Call `Mockup.seed` with any number, and the "random" data will be the
+same on every run:
 
 ```dart
 setUp(() {
-  Mockup.seed(42);                     // reproducible output
-  Mockup.defaultDelay = Duration.zero; // fetch* calls complete immediately
+  Mockup.seed(42);                     // same data every time
+  Mockup.defaultDelay = Duration.zero; // fetch* calls do not wait
 });
 
 tearDown(() => Mockup.seed());         // back to truly random
 ```
 
-With the same seed, the same sequence of calls always returns the same values.
-Results may differ between Dart versions and between the VM and the web, so
-generate goldens on the platform that runs them.
+Same seed + same calls in the same order = same values. But the values can
+change between Dart versions, and between mobile and web. So make your golden
+files on the same platform that runs the tests.
 
-> In `testWidgets`, simulated delays run on the fake clock: advance it with
+> In `testWidgets`, the waiting uses a fake clock. Move the clock forward with
 > `await tester.pump(const Duration(milliseconds: 500))`, or set
 > `Mockup.defaultDelay = Duration.zero`.
 
@@ -339,8 +361,12 @@ generate goldens on the platform that runs them.
 
 ## Working with models
 
-Models are immutable and support value equality, a readable `toString`,
-`copyWith` and JSON conversion:
+You cannot change a model after it is made. But you can:
+
+- print it in a readable way,
+- check if two models are equal,
+- make a copy with some fields changed (`copyWith`),
+- turn it into JSON and back.
 
 ```dart
 final user = Mockup.user.getItemAt(0);
@@ -351,15 +377,16 @@ final renamed = user.copyWith(firstName: 'Jane');
 print(user == Mockup.user.getItemAt(0)); // true
 print(user == renamed);                  // false
 
-final json = user.toJson();              // snake_case keys, e.g. "first_name"
+final json = user.toJson();              // keys use snake_case, like "first_name"
 final copy = UserModel.fromJson(json);   // == user
 ```
 
 ---
 
-## Value generators
+## Small random values
 
-Example outputs below are real values from the generators.
+Sometimes you need just one value, not a full record. All example outputs
+below are real results.
 
 ### Text
 
@@ -370,60 +397,133 @@ Mockup.text.slug();                // "sodales-aliquam-turpis"
 Mockup.text.alphanumeric(16);      // "EvPXZbR21lbJI4fW"
 Mockup.text.generateSentences(numberOfSentence: 2);
 // "Lorem ipsum dolor sit amet consectetur adipiscing. Enim blandit volutpat ..."
-Mockup.text.generateShortParagraph();   // 3–5 sentences
-Mockup.text.generateMediumParagraph(2); // two paragraphs of 5–8 sentences
-Mockup.text.generateLongParagraph();    // 8–15 sentences
+Mockup.text.generateShortParagraph();   // 3 to 5 sentences
+Mockup.text.generateMediumParagraph(2); // 2 paragraphs of 5 to 8 sentences
+Mockup.text.generateLongParagraph();    // 8 to 15 sentences
 ```
 
 ### Numbers
 
 ```dart
-Mockup.number.randomDigit(100, 999);   // 966 (inclusive range)
+Mockup.number.randomDigit(100, 999);   // 966 (100 and 999 can both come)
 Mockup.number.randomDouble(0, 5);      // 3.548596531926452
-Mockup.number.randomBool(0.8);         // true 80% of the time
-Mockup.number.randomPrice(max: 500);   // 57.5 (2 decimals max)
+Mockup.number.randomBool(0.8);         // true 8 times out of 10
+Mockup.number.randomPrice(max: 500);   // 57.5 (up to 2 decimal places)
 Mockup.number.randomHexString(5);      // "6426F"
 Mockup.number.randomBinaryString(8);   // "10110010"
 Mockup.number.randomIPv4();            // "174.90.134.248"
 Mockup.number.randomIPv6();            // "c25a:ca67:137b:e275:6a25:813b:9740:4acf"
 Mockup.number.randomPhoneNumber();     // "+1-396-555-0111"
 Mockup.number.randomHexColor();        // "#464D55"
-Color(Mockup.number.randomColor());    // opaque ARGB int, e.g. 0xFF811499
+Color(Mockup.number.randomColor());    // a solid color, like 0xFF811499
 ```
 
-Phone numbers use the 555-0100 to 555-0199 range, which is reserved for fiction.
+The phone numbers use 555-0100 to 555-0199. These numbers are kept for films
+and books, so they never call a real person.
 
 ### Dates
 
 ```dart
 Mockup.date.between(DateTime(2020), DateTime(2021)); // 2020-08-31 15:42:19.548
-Mockup.date.past(within: const Duration(days: 30));  // within the last 30 days
-Mockup.date.future();                                // within the next year
-Mockup.date.birthday(minAge: 18, maxAge: 65);        // 2008-02-19 (no time part)
+Mockup.date.past(within: const Duration(days: 30));  // some time in the last 30 days
+Mockup.date.future();                                // some time in the next year
+Mockup.date.birthday(minAge: 18, maxAge: 65);        // 2008-02-19 (date only, no time)
 ```
 
-`past`, `future` and `birthday` accept `from:` instead of "now", so they can
-be fully reproducible in tests.
+`past`, `future` and `birthday` normally count from "now". In tests, pass
+`from:` so they count from a fixed date and give the same result every time.
 
 ### Internet
 
 ```dart
-Mockup.internet.uuid();      // "fde33dcb-9cf7-49e1-b32b-8b100d98d0e7" (v4)
+Mockup.internet.uuid();      // "fde33dcb-9cf7-49e1-b32b-8b100d98d0e7" (a random ID)
 Mockup.internet.username();  // "ava_garcia97"
 Mockup.internet.email();     // "satoshi.mthembu54@example.org"
 Mockup.internet.url();       // "https://www.example.com/ac-ante-ac"
 ```
 
-Emails and URLs only use the reserved `example.com`, `example.org` and
-`example.net` domains, so they can never reach a real person.
+Emails and links only use `example.com`, `example.org` and `example.net`.
+These names are kept for examples, so an email never reaches a real person.
+
+---
+
+## Pictures
+
+There are two kinds of pictures:
+
+| | Needs the internet? | Use it for |
+| --- | --- | --- |
+| `Mockup.image` | Yes | Real-looking photos |
+| `MockImage`, `MockAvatar` | No | Colorful placeholders, tests, working offline |
+
+### Photo links
+
+`Mockup.image` gives you web links to photos. Give the link to
+`Image.network`.
+
+```dart
+Mockup.image.url();                          // a 640 × 480 photo
+Mockup.image.url(width: 300, height: 200);   // pick the size
+Mockup.image.url(seed: 'cat');               // same photo every time
+Mockup.image.url(grayscale: true, blur: 2);  // black and white, a bit blurry
+Mockup.image.square(size: 200);              // 200 × 200
+Mockup.image.urls(12);                       // 12 different photos, for a grid
+Mockup.image.avatarUrl();                    // a person's face
+Mockup.image.avatarUrl(gender: user.gender); // a man's or woman's face
+```
+
+The photos come from [picsum.photos](https://picsum.photos), and the faces
+from [randomuser.me](https://randomuser.me). `Mockup.seed(42)` gives the same
+links every time.
+
+Make the links **once** (for example in a field of your `State` class), not
+inside `build`. Otherwise you get new photos every time the screen rebuilds.
+
+The internet is not always there. So tell `Image.network` what to show when a
+photo cannot load:
+
+```dart
+Image.network(
+  photoUrl,
+  errorBuilder: (context, error, stack) => const MockImage(text: 'Offline'),
+)
+```
+
+### Placeholder pictures (no internet needed)
+
+`MockImage` draws a colorful box with its size written on it, like
+"300 × 200". Put it where a real photo will go later.
+
+```dart
+const MockImage(width: 300, height: 200)          // shows "300 × 200"
+const MockImage(height: 160)                      // as wide as its parent
+MockImage(width: 80, height: 80, text: 'Shoes')   // your own words
+MockImage(width: 80, height: 80, seed: product.id) // same colors every time
+MockImage(height: 160, borderRadius: BorderRadius.circular(12)) // round corners
+```
+
+`MockAvatar` draws a circle with a person's initials:
+
+```dart
+const MockAvatar(name: 'Ava Thompson')  // shows "AT"
+const MockAvatar(name: 'Ava Thompson', radius: 40) // bigger
+const MockAvatar()                      // a random user from Mockup.user
+```
+
+The same name always gets the same color. So a person looks the same
+everywhere in your app.
+
+Both widgets keep their colors when the screen rebuilds. They work in widget
+and golden tests too, because they never use the internet.
 
 ---
 
 ## Recipes
 
-### A fake repository behind your real interface
+### A fake repository you can swap out later
 
-Code against an interface and swap in Mockup until the backend is ready:
+Write your app against an interface. Use Mockup for now. When the real server
+is ready, swap in the real class. The rest of your app does not change.
 
 ```dart
 abstract interface class UserRepository {
@@ -437,10 +537,10 @@ class FakeUserRepository implements UserRepository {
 }
 ```
 
-### Stubbing an HTTP client
+### A fake HTTP client for tests
 
-`rawJson` returns API-shaped JSON. For example, with `MockClient` from
-[`package:http`](https://pub.dev/packages/http):
+`rawJson` looks just like what a server sends. For example, with `MockClient`
+from [`package:http`](https://pub.dev/packages/http):
 
 ```dart
 import 'dart:convert';
@@ -454,10 +554,10 @@ final client = MockClient((request) async => http.Response(
     ));
 ```
 
-### A FutureBuilder with loading and error states
+### Loading and error states with FutureBuilder
 
-Create the future once (in a `State` field), not inside `build`, or every
-rebuild starts a new request:
+Make the future **once**, in a field of your `State` class. Do not make it
+inside `build`. If you do, every rebuild starts a new request.
 
 ```dart
 // In your State class
@@ -476,9 +576,10 @@ FutureBuilder<List<QuoteModel>>(
 )
 ```
 
-### Generic widgets for any category
+### One widget for every kind of data
 
-`JsonDataProvider<T>` is the common type of every category:
+Every kind of data is a `JsonDataProvider<T>`. So you can write one function
+that works with all of them:
 
 ```dart
 List<T> preview<T>(JsonDataProvider<T> source) => source.getItems(3);
@@ -489,59 +590,59 @@ preview(Mockup.flower); // List<FlowerModel>
 
 ---
 
-## FAQ
+## Questions and answers
 
-**Does it need an internet connection?**
-No. All data is bundled with the package. The only exception is
-`UserModel.image`: those profile photos are hosted on
-[randomuser.me](https://randomuser.me), so showing them needs a network
-connection.
+**Do I need the internet?**
+No. All the data is inside the package. Only photos need the internet: the
+links from `Mockup.image` and the photos in `UserModel.image`. For pictures
+without the internet, use `MockImage` and `MockAvatar`.
 
-**Does the emoji data make my app bigger?**
-Only if you use it. Release builds drop code you don't reference: an app that
-uses `Mockup.user` but not `Mockup.emoji` doesn't include the emoji data, which
-is about 1 MB of compiled size. Each category's data is also parsed lazily, the
+**Will the emoji data make my app bigger?**
+Only if you use it. When you build your app for release, Flutter removes code
+you never use. So if you use `Mockup.user` but not `Mockup.emoji`, the emoji
+data (about 1 MB) is left out. Also, each kind of data is only loaded the
 first time you use it.
 
-**Why does `getAll().add(...)` throw?**
-`getAll()` returns the shared, read-only data. Use `getShuffledList()` or
-`getAll().toList()` for a copy you can modify.
+**Why does `getAll().add(...)` give an error?**
+`getAll()` gives you a list you can only read. To get a list you can change,
+use `getShuffledList()` or `getAll().toList()`.
 
-**Is the data realistic enough for production demos?**
-Records are curated and internally consistent (for example, each user's
-email matches their name), but the datasets are small. Use `getItems(n)` or
-`totalItems` to fill longer lists; items repeat once the data runs out.
+**Is the data good enough for a demo?**
+Yes, the records look real and make sense together (for example, each user's
+email matches their name). But each list is small. To fill a long list, use
+`getItems(n)` or `totalItems`. Items repeat when the data runs out.
 
-**Can I make the simulated API faster in tests?**
-Yes: set `Mockup.defaultDelay = Duration.zero`, or pass `delay:` per call.
+**Can I make the pretend server faster in tests?**
+Yes. Set `Mockup.defaultDelay = Duration.zero`, or pass `delay:` to one call.
 
 ---
 
-## Migrating from 1.x
+## Moving from 1.x
 
-- **Model fields are `final`.** Replace assignments such as
-  `user.firstName = 'x'` with `user.copyWith(firstName: 'x')`.
-- **User JSON keys are now snake_case** (`first_name`, `last_name`,
+- **You cannot change model fields any more.** Instead of
+  `user.firstName = 'x'`, write `user.copyWith(firstName: 'x')`.
+- **User JSON keys now use snake_case** (`first_name`, `last_name`,
   `nick_name`, `marital_status`, `address_line1`, `address_line2`,
-  `zip_code`), matching the other categories. This affects
+  `zip_code`), like all other kinds of data. This changes
   `Mockup.user.rawJson`, `UserModel.toJson()` and `UserModel.fromJson()`.
-  Dart property names are unchanged.
-- `getAll()` returns a read-only list (since 1.1.0).
+  The Dart names (like `firstName`) are the same as before.
+- `getAll()` gives a list you can only read (since 1.1.0).
 
 See the [changelog](CHANGELOG.md) for everything new in 2.0.0.
 
 ---
 
-## Contributing
+## Help make Mockup better
 
-Issues and pull requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md)
-for setup, tests and how to add a new data category.
+Found a bug? Have an idea? Issues and pull requests are welcome! See
+[CONTRIBUTING.md](CONTRIBUTING.md) to learn how to set up the project, run
+the tests and add a new kind of data.
 
 ## License
 
 [MIT](LICENSE)
 
-## Support
+## Like it?
 
 If Mockup saves you time, please ⭐ the repo on
 [GitHub](https://github.com/rohitsinghorg/mockup) and 👍 like it on

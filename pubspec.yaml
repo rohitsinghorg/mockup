@@ -1,20 +1,24 @@
 name: mockup
-description: "Typed mock data for Flutter UIs and tests: users, quotes, cars, emoji & more, with a simulated API (latency, pagination, errors) and seedable output."
-version: 2.0.0
+description: "Typed mock data for Flutter UIs and tests: users, quotes, cars, images, emoji & more, with a simulated API (latency, pagination, errors) and seedable output."
+version: 2.1.0
 repository: https://github.com/rohitsinghorg/mockup
 issue_tracker: https://github.com/rohitsinghorg/mockup/issues
 
 screenshots:
-  - description: "Example app home screen listing every mock data category."
+  - description: "Example app home screen: every kind of mock data, with the code that makes it."
     path: screenshots/main.webp
-  - description: "Automobile mock data rendered as a list of cards."
+  - description: "Users with names, jobs, cities and profile photos."
+    path: screenshots/user.webp
+  - description: "Car records shown as cards with MockImage placeholder pictures."
     path: screenshots/automobile.webp
-  - description: "Flower mock data with names, colors and descriptions."
-    path: screenshots/flower.webp
-  - description: "Random numbers, number strings and IP addresses."
+  - description: "Famous quotes with authors and themes."
+    path: screenshots/quote.webp
+  - description: "Offline MockImage and MockAvatar placeholders, and photos from Mockup.image."
+    path: screenshots/image.webp
+  - description: "Random numbers, prices, colors and phone numbers."
     path: screenshots/number.webp
-  - description: "Generated placeholder sentences and paragraphs."
-    path: screenshots/text.webp
+  - description: "A pretend server: pages that load while you scroll, with errors and retry."
+    path: screenshots/api.webp
 
 topics:
   - mock

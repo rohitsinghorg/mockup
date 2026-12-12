@@ -1,64 +1,61 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class FlowerScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class FlowerScreen extends StatelessWidget {
   const FlowerScreen({super.key});
 
   @override
-  State<FlowerScreen> createState() => _FlowerScreenState();
-}
-
-class _FlowerScreenState extends State<FlowerScreen> {
-  // list of emojis
-  List<FlowerModel> flowerList = Mockup.flower.getAll();
-  List<FlowerModel> flowerListWithFixedLength = Mockup.flower.getItems(30);
-  List<FlowerModel> refreshFlowerList = Mockup.flower.getShuffledList();
-  FlowerModel flowerItem = Mockup.flower.getItemAt(5);
-  FlowerModel refreshFlowerItem = Mockup.flower.getRandomItem();
-  var json = Mockup.flower.rawJson;
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text("Flower List", style: Theme.of(context).textTheme.titleMedium),
-            ListView.builder(
-              shrinkWrap: true,
-              scrollDirection: Axis.vertical,
-              physics: BouncingScrollPhysics(),
-              itemCount: flowerList.length,
-              itemBuilder: (BuildContext context, int index) {
-                return Card(
-                  margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: ListTile(
-                    title: Row(
-                      children: [
-                        Text(
-                          flowerList[index].commonName ?? "",
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          " (${flowerList[index].scientificName ?? ""})",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ],
+    final flowers = Mockup.flower.getAll();
+    final text = Theme.of(context).textTheme;
+    return RecordScreen(
+      title: 'Flowers',
+      code: 'Mockup.flower.getAll()',
+      note: '15 flowers with colors, season, meaning, care and price.',
+      itemCount: flowers.length,
+      itemBuilder: (context, i) {
+        final f = flowers[i];
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(f.commonName ?? '', style: text.titleMedium),
                     ),
-                    subtitle: Text(
-                      flowerList[index].shortDescription ?? "",
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    Text(
+                      '\$${f.price?.toStringAsFixed(2)}',
+                      style: text.titleMedium,
                     ),
-                    isThreeLine: true,
-                  ),
-                );
-              },
+                  ],
+                ),
+                Text(
+                  f.scientificName ?? '',
+                  style: text.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                ),
+                const SizedBox(height: 6),
+                Text(f.shortDescription ?? '', style: text.bodyMedium),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    InfoChip(f.bloomingSeason ?? '', icon: Icons.wb_sunny),
+                    for (final color in f.colors ?? const <String>[])
+                      InfoChip(color),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

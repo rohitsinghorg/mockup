@@ -1,3 +1,28 @@
+## 2.1.0
+
+### Added
+* **Pictures.** `Mockup.image` makes links to photos:
+  * `url` — a photo of any size. Options: `seed` (same photo every time),
+    `grayscale` and `blur`. Photos come from picsum.photos.
+  * `square` — a square photo.
+  * `urls(count)` — many different photos, for a grid or gallery.
+  * `avatarUrl` — a person's face from randomuser.me. Pass `gender` to choose
+    a man or a woman.
+
+  All links follow `Mockup.seed`.
+* **`MockImage` widget.** A colorful placeholder picture that works without
+  the internet. It shows its size (like "300 × 200") or your own `text`.
+* **`MockAvatar` widget.** A round avatar with a person's initials. The same
+  name always gets the same color.
+* Example app redesigned. Every screen shows the code that made its data.
+  The home screen has grouped cards. New "Pictures" and "Dates & internet"
+  screens. New screenshots.
+* Example app's iOS project updated by Flutter (UIScene lifecycle, Swift
+  Package Manager, iOS 15 minimum).
+
+### Changed
+* README rewritten in simpler English.
+
 ## 2.0.0
 
 ### Breaking changes

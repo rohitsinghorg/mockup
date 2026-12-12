@@ -1,8 +1,15 @@
 # Mockup example
 
-A Flutter app showing every feature of [`mockup`](https://pub.dev/packages/mockup):
-one screen per data category, the text and number generators, and an
-infinite-scroll list backed by the simulated API.
+A Flutter app that shows every part of [`mockup`](https://pub.dev/packages/mockup).
+Every screen shows the code that made its data, in a purple box at the top,
+so you can see what to write in your own app.
+
+<p>
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/main.webp" width="180" alt="Home screen" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/quote.webp" width="180" alt="Quotes screen" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/number.webp" width="180" alt="Numbers screen" />
+  <img src="https://raw.githubusercontent.com/rohitsinghorg/mockup/master/screenshots/image.webp" width="180" alt="Pictures screen" />
+</p>
 
 ## Run it
 
@@ -17,12 +24,25 @@ flutter run
 
 ## Screens
 
-| Screen | Shows | Source |
+| Screen | What it shows | Source |
 | --- | --- | --- |
-| Automobile, Building, Emoji, Flower, Quote, User | `getAll`, `getItems`, `getItemAt`, `getRandomItem`, `getShuffledList`, `rawJson` | [`lib/screen/`](lib/screen/) |
-| Text | Sentences and short, medium and long paragraphs | [`text_screen.dart`](lib/screen/text_screen.dart) |
-| Number | Random digits, number strings and IP addresses | [`number_screen.dart`](lib/screen/number_screen.dart) |
-| API Simulation | Infinite scroll with `fetchPage`, loading, random failures and retry | [`api_simulation_screen.dart`](lib/screen/api_simulation_screen.dart) |
+| Users, Quotes, Cars, Buildings, Flowers, Emoji | Every record from `getAll()`, shown as lists and cards | [`lib/screen/`](lib/screen/) |
+| Text | Words, titles, slugs, sentences and paragraphs | [`text_screen.dart`](lib/screen/text_screen.dart) |
+| Numbers | Numbers, prices, colors, phone numbers and IP addresses | [`number_screen.dart`](lib/screen/number_screen.dart) |
+| Dates & internet | Dates, birthdays, IDs, usernames, emails and links | [`date_internet_screen.dart`](lib/screen/date_internet_screen.dart) |
+| Pictures | `MockImage` and `MockAvatar`, photos from `Mockup.image`, and an offline fallback | [`image_screen.dart`](lib/screen/image_screen.dart) |
+| API simulation | Pages that load as you scroll, with loading, errors and Retry | [`api_simulation_screen.dart`](lib/screen/api_simulation_screen.dart) |
+
+On the Text, Numbers and Dates & internet screens, tap **New values** to make
+new ones.
+
+### How the app is built
+
+* [`lib/demos.dart`](lib/demos.dart) is the list of screens. The home screen
+  and the tests both read it. To add a screen, add one `Demo` here.
+* [`lib/widgets/demo_widgets.dart`](lib/widgets/demo_widgets.dart) has the
+  shared parts: `CodeBanner` (the code box), `RecordScreen` (a list of
+  records) and `GeneratorScreen` (cards of values with a New values button).
 
 ## The essentials
 
@@ -47,6 +67,11 @@ Mockup.text.title();          // "Sapien Libero Quis"
 Mockup.internet.email();      // "satoshi.mthembu54@example.org"
 Mockup.number.randomPrice();  // 348.27
 Mockup.date.birthday();       // a date of birth for an 18–80 year old
+
+// Pictures
+Image.network(Mockup.image.url(width: 300, height: 200)); // needs the internet
+const MockImage(width: 300, height: 200);                 // works offline
+const MockAvatar(name: 'Ava Thompson');                   // shows "AT"
 
 // Reproducible output for tests
 Mockup.seed(42);
@@ -75,10 +100,28 @@ Future<void> _fetch(int page) async {
 }
 ```
 
+### A photo with an offline fallback
+
+From [`image_screen.dart`](lib/screen/image_screen.dart). If the photo cannot
+load (no internet, or in a widget test), the initials show instead:
+
+```dart
+ClipOval(
+  child: Image.network(
+    avatarUrl,
+    width: 48,
+    height: 48,
+    fit: BoxFit.cover,
+    errorBuilder: (context, error, stack) => MockAvatar(name: name),
+  ),
+)
+```
+
 ## Tests
 
-[`test/widget_test.dart`](test/widget_test.dart) opens every screen and walks
-through the API Simulation flow, including retrying failed requests:
+[`test/widget_test.dart`](test/widget_test.dart) opens every screen, checks
+the New values button, and walks through the API simulation, including
+retrying failed requests:
 
 ```bash
 flutter test

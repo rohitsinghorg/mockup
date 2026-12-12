@@ -1,63 +1,55 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class EmojiScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class EmojiScreen extends StatelessWidget {
   const EmojiScreen({super.key});
 
   @override
-  State<EmojiScreen> createState() => _EmojiScreenState();
-}
-
-class _EmojiScreenState extends State<EmojiScreen> {
-  // list of emojis
-  List<EmojiModel> emojiList = Mockup.emoji.getAll();
-  List<EmojiModel> emojiListWithFixedLength = Mockup.emoji.getItems(30);
-  List<EmojiModel> refreshEmojiList = Mockup.emoji.getShuffledList();
-  EmojiModel emojiItem = Mockup.emoji.getItemAt(5);
-  EmojiModel refreshEmojiItem = Mockup.emoji.getRandomItem();
-  var json = Mockup.emoji.rawJson;
-
-  @override
   Widget build(BuildContext context) {
+    final emojis = Mockup.emoji.getAll();
     return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text("Emoji List", style: Theme.of(context).textTheme.titleMedium),
-            ListView.builder(
-              shrinkWrap: true,
-              scrollDirection: Axis.vertical,
-              physics: BouncingScrollPhysics(),
-              itemCount: emojiListWithFixedLength.length,
-              itemBuilder: (BuildContext context, int index) {
-                return Card(
-                  margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: ListTile(
-                    title: Row(
-                      children: [
-                        Text(
-                          emojiListWithFixedLength[index].shortname ?? "",
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          " (${emojiListWithFixedLength[index].emoji ?? ""})",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ],
+      appBar: AppBar(title: const Text('Emoji')),
+      body: CustomScrollView(
+        slivers: [
+          const SliverToBoxAdapter(
+            child: CodeBanner(
+              'Mockup.emoji.getAll()',
+              note:
+                  '4,032 emoji, each with a name, short code and group. '
+                  'Tap one to see its name.',
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 64,
+              ),
+              itemCount: emojis.length,
+              itemBuilder: (context, i) {
+                final e = emojis[i];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text('${e.emoji}  ${e.name}  ${e.shortname}'),
+                      ),
                     ),
-                    subtitle: Text(
-                      emojiListWithFixedLength[index].category ?? "",
-                      style: Theme.of(context).textTheme.bodyMedium,
+                  child: Center(
+                    child: Text(
+                      e.emoji ?? '',
+                      style: const TextStyle(fontSize: 32),
                     ),
-                    isThreeLine: true,
                   ),
                 );
               },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -1,7 +1,7 @@
 # Contributing to Mockup
 
-Thanks for helping improve Mockup! Bug reports, data fixes, new generators
-and new data categories are all welcome.
+Thanks for helping improve Mockup! Bug reports, data fixes, new generators,
+new widgets and new data categories are all welcome.
 
 ## Getting started
 
@@ -37,6 +37,23 @@ Also:
   `lib/src/utils/extension.dart`), never `Random()`, so that `Mockup.seed`
   keeps working.
 
+### Writing widgets
+
+Widgets such as `MockImage` and `MockAvatar` live in `lib/src/widget/`. When
+you write one:
+
+- **Import only `package:flutter/widgets.dart`.** Do not use Material or
+  Cupertino. This keeps the package small and working on old Flutter versions.
+- **Do not pick random values in `build`.** `build` can run many times, so
+  the widget would change on every rebuild. Pick them once in `initState`
+  (from `mockupRandom`), or work them out from a seed with `stableHue` in
+  `mock_image.dart`. Do not use `String.hashCode` for this: it can differ
+  between runs and between the VM and the web.
+- **Never use the internet.** Widgets must work offline and in widget tests.
+- **Add a screen reader label** with `Semantics`.
+- **Export the widget** from `lib/mockup.dart` with `show`, so helper code
+  stays private.
+
 ## Project layout
 
 ```
@@ -49,6 +66,7 @@ lib/
     model/                         # immutable models
     provider/                      # one provider per category/generator
     utils/extension.dart           # shared random + list helpers
+    widget/                        # offline widgets (MockImage, MockAvatar)
 test/                          # package tests
 example/                       # demo app (also shown on pub.dev)
 ```
@@ -104,5 +122,6 @@ the category to the README's tables.
 1. Update the version in `pubspec.yaml` and the README's install snippet, and
    finalize `CHANGELOG.md`.
 2. Run `flutter pub publish --dry-run`.
-3. Commit, then tag and push: `git tag v2.0.0 && git push origin v2.0.0`.
+3. Commit, then tag and push, for example
+   `git tag v2.1.0 && git push origin v2.1.0`.
    The [publish workflow](.github/workflows/publish.yml) publishes to pub.dev.

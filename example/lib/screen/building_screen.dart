@@ -1,68 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class BuildingScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class BuildingScreen extends StatelessWidget {
   const BuildingScreen({super.key});
 
   @override
-  State<BuildingScreen> createState() => _BuildingScreenState();
-}
-
-class _BuildingScreenState extends State<BuildingScreen> {
-  // list of buildings
-  List<BuildingModel> buildingList = Mockup.building.getAll();
-  // List<BuildingModel> buildingListWithFixedLength = Mockup.building
-  //     .getItems(30);
-  List<BuildingModel> refreshBuildingList = Mockup.building.getShuffledList();
-  BuildingModel buildingItem = Mockup.building.getItemAt(5);
-  BuildingModel refreshBuildingItem = Mockup.building.getRandomItem();
-  var json = Mockup.building.rawJson;
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              "Building List",
-              style: Theme.of(context).textTheme.titleMedium,
+    final buildings = Mockup.building.getAll();
+    return RecordScreen(
+      title: 'Buildings',
+      code: 'Mockup.building.getAll()',
+      note: '19 famous buildings with place, year, floors, height and more.',
+      itemCount: buildings.length,
+      itemBuilder: (context, i) {
+        final b = buildings[i];
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: ListTile(
+            leading: CircleAvatar(child: Icon(Icons.apartment)),
+            title: Text(b.name ?? ''),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  InfoChip(b.location ?? '', icon: Icons.place),
+                  InfoChip('${b.yearBuilt}', icon: Icons.event),
+                  InfoChip('${b.floors} floors', icon: Icons.layers),
+                  InfoChip(b.buildingType ?? ''),
+                ],
+              ),
             ),
-            ListView.builder(
-              shrinkWrap: true,
-              scrollDirection: Axis.vertical,
-              physics: BouncingScrollPhysics(),
-              itemCount: buildingList.length,
-              itemBuilder: (BuildContext context, int index) {
-                return Card(
-                  margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: ListTile(
-                    title: Row(
-                      children: [
-                        Text(
-                          buildingList[index].name ?? "",
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          " (Built in ${buildingList[index].yearBuilt ?? ""})",
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                    subtitle: Text(
-                      buildingList[index].description ?? "",
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    isThreeLine: true,
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

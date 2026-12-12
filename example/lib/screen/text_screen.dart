@@ -1,76 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class TextScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class TextScreen extends StatelessWidget {
   const TextScreen({super.key});
 
   @override
-  State<TextScreen> createState() => _TextScreenState();
-}
-
-class _TextScreenState extends State<TextScreen> {
-  final randomAlphanumeric = Mockup.text.randomAlphanumeric;
-  final twoSentences = Mockup.text.generateSentences(numberOfSentence: 2);
-  final twoShortParas = Mockup.text.generateShortParagraph(2);
-  final twoMediumParas = Mockup.text.generateMediumParagraph(2);
-  final twoLongParas = Mockup.text.generateLongParagraph(2);
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Random Text Data",
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: 20),
-            Text(
-              "Random Alphanumeric is:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(randomAlphanumeric),
-            SizedBox(height: 20),
-            Text(
-              "Two Random Sentences are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(twoSentences),
-            SizedBox(height: 20),
-            Text(
-              "Two Random Short Paragraph are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(twoShortParas),
-            SizedBox(height: 20),
-            Text(
-              "Two Random Medium Paragraph are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(twoMediumParas),
-            SizedBox(height: 20),
-            Text(
-              "Two Random Long Paragraph are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(twoLongParas),
-          ],
+    return GeneratorScreen(
+      title: 'Text',
+      note:
+          'Placeholder words, titles and paragraphs. '
+          'Tap "New values" to make new ones.',
+      generators: [
+        Generator(
+          '3 words',
+          'Mockup.text.words(3)',
+          () => Mockup.text.words(3),
         ),
-      ),
+        Generator('A title', 'Mockup.text.title()', Mockup.text.title),
+        Generator(
+          'A slug for a web link',
+          'Mockup.text.slug()',
+          Mockup.text.slug,
+        ),
+        Generator(
+          '16 letters and numbers',
+          'Mockup.text.alphanumeric(16)',
+          () => Mockup.text.alphanumeric(16),
+        ),
+        Generator(
+          '2 sentences',
+          'Mockup.text.generateSentences(numberOfSentence: 2)',
+          () => Mockup.text.generateSentences(numberOfSentence: 2),
+        ),
+        Generator(
+          'A short paragraph',
+          'Mockup.text.generateShortParagraph()',
+          Mockup.text.generateShortParagraph,
+        ),
+      ],
     );
   }
 }

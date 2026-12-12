@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
+import '../widgets/demo_widgets.dart';
+
 /// Demonstrates infinite scrolling against a simulated backend:
 /// paginated loading with latency, random failures and retry.
 class ApiSimulationScreen extends StatefulWidget {
@@ -87,14 +89,29 @@ class _ApiSimulationScreenState extends State<ApiSimulationScreen> {
         child: ListView.builder(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: _users.length + 1,
+          itemCount: _users.length + 2,
           itemBuilder: (context, index) {
-            if (index < _users.length) {
-              final user = _users[index];
+            if (index == 0) {
+              return const CodeBanner(
+                'Mockup.user.fetchPage(page, pageSize: 10, failureRate: 0.2)',
+                note:
+                    'Like a real server: each page takes half a second, '
+                    'and 2 in 10 requests fail on purpose. Scroll down to '
+                    'load more. Pull down to start again.',
+              );
+            }
+            final i = index - 1;
+            if (i < _users.length) {
+              final user = _users[i];
+              final name = '${user.firstName} ${user.lastName}';
               return ListTile(
-                leading: CircleAvatar(child: Text('${index + 1}')),
-                title: Text('${user.firstName} ${user.lastName}'),
+                leading: MockAvatar(name: name),
+                title: Text(name),
                 subtitle: Text(user.occupation ?? ''),
+                trailing: Text(
+                  '#${i + 1}',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
               );
             }
             return _buildFooter();
@@ -107,11 +124,28 @@ class _ApiSimulationScreenState extends State<ApiSimulationScreen> {
   Widget _buildFooter() {
     final Widget child;
     if (_error != null) {
-      child = Column(
-        children: [
-          Text(_error!, style: const TextStyle(color: Colors.red)),
-          TextButton(onPressed: _loadNextPage, child: const Text('Retry')),
-        ],
+      final scheme = Theme.of(context).colorScheme;
+      child = Card(
+        color: scheme.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off, color: scheme.onErrorContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+              FilledButton.tonal(
+                onPressed: _loadNextPage,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
       );
     } else if (_loading) {
       child = const CircularProgressIndicator();

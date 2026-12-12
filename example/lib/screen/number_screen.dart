@@ -1,94 +1,73 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mockup/mockup.dart';
 
-class NumberScreen extends StatefulWidget {
+import '../widgets/demo_widgets.dart';
+
+class NumberScreen extends StatelessWidget {
   const NumberScreen({super.key});
 
   @override
-  State<NumberScreen> createState() => _NumberScreenState();
-}
-
-class _NumberScreenState extends State<NumberScreen> {
-  final random3DigitNumber = Mockup.number.randomDigit(100, 999);
-  final random5DigitBinary = Mockup.number.randomBinaryString(5);
-  final random5DigitDecimal = Mockup.number.randomDecimalString(5);
-  final random5DigitHexadecimal = Mockup.number.randomHexString(5);
-  final random5DigitOctal = Mockup.number.randomOctalString(5);
-  final randomIPv4 = Mockup.number.randomIPv4();
-  final randomIPv6 = Mockup.number.randomIPv6();
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Mockup Example")),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Random Number Data",
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: 20),
-            Text(
-              "Random 3 Digit Number is:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text("$random3DigitNumber"),
-            SizedBox(height: 20),
-            Text(
-              "Random 5-Digit Binary are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(random5DigitBinary),
-            SizedBox(height: 20),
-            Text(
-              "Random 5-Digit Decimal are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(random5DigitDecimal),
-            SizedBox(height: 20),
-            Text(
-              "Random 5-Digit Hexadecimal are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(random5DigitHexadecimal),
-            SizedBox(height: 20),
-            Text(
-              "Random 5-Digit Octal are:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(random5DigitOctal),
-            SizedBox(height: 20),
-            Text(
-              "Random IPv4:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(randomIPv4),
-            SizedBox(height: 20),
-            Text(
-              "Random IPv6:",
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 10),
-            Text(randomIPv6),
-          ],
+    return GeneratorScreen(
+      title: 'Numbers',
+      note:
+          'Numbers, prices, colors, phone numbers and IP addresses. '
+          'Tap "New values" to make new ones.',
+      generators: [
+        Generator(
+          'A number from 100 to 999',
+          'Mockup.number.randomDigit(100, 999)',
+          () => '${Mockup.number.randomDigit(100, 999)}',
         ),
-      ),
+        Generator(
+          'A price up to 500',
+          'Mockup.number.randomPrice(max: 500)',
+          () => Mockup.number.randomPrice(max: 500).toStringAsFixed(2),
+        ),
+        Generator(
+          'Yes or no (true 8 times out of 10)',
+          'Mockup.number.randomBool(0.8)',
+          () => '${Mockup.number.randomBool(0.8)}',
+        ),
+        Generator(
+          'A color',
+          'Mockup.number.randomHexColor()',
+          Mockup.number.randomHexColor,
+          preview: (hex) => Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Color(int.parse('FF${hex.substring(1)}', radix: 16)),
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        Generator(
+          'A phone number (never a real one)',
+          'Mockup.number.randomPhoneNumber()',
+          Mockup.number.randomPhoneNumber,
+        ),
+        Generator(
+          '8 binary digits',
+          'Mockup.number.randomBinaryString(8)',
+          () => Mockup.number.randomBinaryString(8),
+        ),
+        Generator(
+          '6 hex digits',
+          'Mockup.number.randomHexString(6)',
+          () => Mockup.number.randomHexString(6),
+        ),
+        Generator(
+          'An IPv4 address',
+          'Mockup.number.randomIPv4()',
+          Mockup.number.randomIPv4,
+        ),
+        Generator(
+          'An IPv6 address',
+          'Mockup.number.randomIPv6()',
+          Mockup.number.randomIPv6,
+        ),
+      ],
     );
   }
 }
